@@ -1,0 +1,52 @@
+# explainer-video.toml: per-project settings for the explainer-video skill. Copy it to the project
+# root and keep the keys that apply; every key is optional.
+
+# Renders, narration audio, inspection sheets and the final videos. Must be ignored by git.
+out = "previews/video"
+# Where the scene sources (*.py) live. They are committable.
+scenes = "videos"
+
+[project]
+# Read by Claude, not by the tools: what the videos must agree with.
+spelling = "American"                      # on-screen text and subtitles
+vocabulary = "paper/vocab.tex"             # the project's terms and symbols
+sources = ["paper/main.tex", "~/code/system"]  # sources of truth, newest first
+confidential = true                        # unpublished work: nothing leaves the machine
+notes = "The running example is Figure 3."
+
+[palette]
+# Colours come from LaTeX, so videos match the project's figures. The preamble is loaded after
+# xcolor; texinputs are folders (relative to the project root) LaTeX searches for its files.
+preamble = '\usepackage{figure-palette}'
+texinputs = ["paper"]
+
+[figures]
+# For `video figure` and TikzFigure: how to typeset one of the project's TikZ figures alone.
+preamble = '\usepackage{tikz}\usepackage{figure-styles}'
+texinputs = ["paper", "paper/figures"]
+cwd = "paper"             # folder the figure's own \input paths are relative to
+
+[colours]
+# Extra names, or overrides, as hex codes. Without a [palette], the built-in names are ink, grey,
+# pale, failure, blue, orange, green, purple, red, yellow, black and white.
+# Accent = "#7D5BA6"
+
+[roles]
+# Neutral roles by palette name (or hex). Unmapped roles take the built-in colours.
+ink = "Ink"               # strokes, active edges
+text = "Text"             # screen text
+grey = "Muted"            # inactive edges, notes, ghosts
+pale = "NeutralFill"      # neutral fills
+failure = "Failure"       # crosses, lost state
+highlight = "Highlight"
+
+[type]
+font = "Inter"            # prose on screen; must be installed (fc-list)
+min_size = 18             # smallest text readable at 480p
+# background = "#FFFFFF"
+
+[voice]
+voice = "af_heart"        # Kokoro voice; b* voices (bf_emma) speak British English
+speed = 1.0
+sfx = true                # sound effects from the kit, if installed
+sfx_db = -6.0             # effects' trim under the narration

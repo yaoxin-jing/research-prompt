@@ -1,0 +1,57 @@
+# talk-project.toml: per-project settings for top-systems-talk (and compatible with explainer-video).
+# Copy to your talk folder as `talk-project.toml` (or `explainer-video.toml`) and keep the keys you need.
+
+out = "qa"
+deck = "Talk.pptx"
+
+[project]
+spelling = "American"
+sources = ["paper/main.pdf"]               # sources of truth, newest first
+confidential = true                        # unpublished work: keep speech/assets local
+running_example = "Alice querying ModelCo's 70B LLM on CloudOps's 4-GPU server"
+
+[palette]
+# Optional: load exact LaTeX xcolor definitions from the paper's preamble via LuaLaTeX
+# preamble = '\usepackage{figure-palette}'
+# texinputs = ["paper"]
+
+[figures]
+# Optional: compile paper TikZ figures via `talk figure paper/figures/arch.tex --png`
+# preamble = '\usepackage{tikz}\usepackage{figure-styles}'
+# texinputs = ["paper", "paper/figures"]
+# cwd = "paper"
+
+[colours]
+# Domain colours by meaning (never use raw hex literals inside slide builder scripts)
+Provider = "#2563EB"
+ProviderFill = "#DBEAFE"
+ProviderSoft = "#EFF6FF"
+User = "#D97706"
+UserInk = "#B45309"
+UserFill = "#FEF3C7"
+Monitor = "#0F766E"
+MonitorFill = "#CCFBF1"
+Verified = "#15803D"
+VerifiedFill = "#DCFCE7"
+Navy = "#1F4E79"
+
+[roles]
+ink = "#1E293B"        # strokes, primary text, active edges
+text = "#1E293B"       # screen labels
+grey = "#64748B"       # inactive edges, dimmed context, baseline bars
+pale = "#F1F5F9"       # neutral/dimmed fills
+failure = "#DC2626"    # crosses, blocked flows, untrusted zero-authority engine
+highlight = "#D97706"  # focal callout accent
+
+[type]
+font = "Arial"
+min_size = 12          # smallest pt readable on 480p inspection sheets
+background = "#FFFFFF"
+
+[target]
+slot_minutes = 15.0
+speaking_minutes = 13.5
+words_per_second = 2.4
+slide_pause_s = 1.0
+max_slide_words = 28   # labels + claim title only; narration carries sentences!
+main_slides = 15
