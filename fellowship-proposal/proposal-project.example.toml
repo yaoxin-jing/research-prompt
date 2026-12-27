@@ -1,0 +1,47 @@
+# proposal-project.toml: per-application manifest for fellowship-proposal
+# (mirrors talk-project.toml in top-systems-talk).
+# Copy to your proposal folder as `proposal-project.toml` and fill in your live values.
+
+out = "qa"
+draft = "proposal.tex"
+pdf = "proposal.pdf"
+
+[project]
+program = "google"                         # google | nsf-grfp | nvidia | apple | meta | msr | janestreet
+track = "Privacy, Safety, and Security"    # exact sponsor research area / track
+spelling = "American"                      # American | British
+sources = ["papers/main.pdf"]              # primary sources of truth, newest first
+confidential = true                        # unpublished work: keep text/figures strictly local
+running_example = "A multi-tenant medical LLM service sharing one 4-GPU node across isolated users"
+deadline = "2026-09-30 23:59 UTC"
+call_url = "https://research.google/programs-and-awards/phd-fellowship/"
+
+[vocabulary]
+# Lock canonical terms across the entire packet (strict terminology consistency — zero synonym drift!)
+actors = ["User", "Model Provider", "Cloud Operator"]
+assets = ["user prompt", "model weights", "KV cache"]
+pillars = ["Enforcement", "Efficiency", "Elasticity"]   # unfolded in exact 1 -> 2 -> 3 order everywhere
+forbidden_synonyms = ["tenant", "vendor", "VRAM"]        # optional banned drift terms flagged by `proposal lint`
+
+[target]
+max_body_pages = 3
+refs_counted = false
+companion_word_limit = 350                 # e.g., Google Impact & Leadership statements
+target_venues = ["OSDI", "SOSP", "IEEE S&P", "USENIX Security"]
+
+[colours]
+# Semantic diagram colours locked across all proposal figures & plots (matches paper & talk palette)
+Provider = "#2563EB"
+ProviderFill = "#DBEAFE"
+User = "#D97706"
+UserFill = "#FEF3C7"
+Monitor = "#1B7A2B"
+MonitorFill = "#F1F9F1"
+Primary = "#1B5E9A"
+
+[roles]
+ink = "#1E293B"        # strokes, primary text, active edges
+grey = "#64748B"       # baselines, inactive context
+pale = "#F1F5F9"       # neutral fills
+failure = "#DC2626"    # blocked escape arrows (x), leaks, overflows
+highlight = "#D97706"  # focal callout accent

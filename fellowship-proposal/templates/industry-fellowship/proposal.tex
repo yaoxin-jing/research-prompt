@@ -1,0 +1,88 @@
+\documentclass{fellowship}
+
+\begin{document}
+
+\fellowshipheader
+  {Concrete Proposal Title: Solving [Bottleneck / Threat] via [Core Abstraction]}
+  {Your Name (Department, University)}
+  {2027 Google PhD Fellowship Submission}
+
+% =============================================================================
+% PAGE 1 (~0.35p): Introduction — Stakes, Broken Assumption, Central Thesis
+% =============================================================================
+\section{Introduction}
+% Start directly with quantified infra stakes or a concrete 2-sentence exploit (no "In recent years...").
+% Name the exact structural bottleneck and why single-layer / heuristic approaches fail.
+[NEED: Concrete hook + broken assumption + 1-sentence unifying vision.]
+
+\thesisbox{\textbf{Central Thesis:} [NEED: One repeatable sentence binding all 2--3 thrusts.]}
+
+% Optional 3-4 line momentum/impact block (papers, open-source adoption, preliminary prototype):
+\paragraph{Track Record and Momentum}
+[NEED: Summarize 1--3 relevant prior papers/prototypes/artifacts that de-risk this agenda.]
+
+% =============================================================================
+% PAGE 1 BOTTOM (~0.50p): Prior Work, Structural Gap & Threat/System Model
+% =============================================================================
+\section{Prior Work and Research Gap}
+% Critique the 2-3 closest SOTA baselines specifically (no citation dumping) and weave in your own prior/ongoing work.
+% For Secure Inference: state Threat Model & TCB explicitly.
+% For Secure Agents: state Trust Boundary & Attack Surface explicitly.
+% For AI Systems: state Roofline / Bottleneck Characterization explicitly.
+[NEED: Prior work critique + explicit gap + system/threat model boundary.]
+
+% Optional compact Overview Figure (recommended on Page 1 or top of Page 2):
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=0.95\linewidth]{figures/architecture.pdf}
+%   \vspace{-6pt}
+%   \caption{End-to-end overview connecting Thrusts 1--3 across the [stack / trust boundary].}
+%   \label{fig:overview}
+% \end{figure}
+
+% =============================================================================
+% PAGES 2–3 (~1.70p): 2–3 Non-Dominoed Research Thrusts / Aims
+% =============================================================================
+\section{Proposed Research Plan}
+My research addresses two core questions: \textbf{(RQ1)} [NEED: crisp question 1]? \textbf{(RQ2)} [NEED: crisp question 2]? To answer them, I will pursue three parallel, independently valuable thrusts over the next two years.
+
+\subsection{Aim 1: [Foundation / Characterization / Benchmark Outcome]}
+\paragraph{Problem and Insight}
+[NEED: Specific gap + hypothesis; anchor with preliminary result if available.]
+\paragraph{Approach and Evaluation}
+[NEED: Concrete mechanism, datasets/traces, strongest SOTA baselines, and exact metrics (e.g., TTFT/TPOT/P99, plaintext overhead & TCB, adaptive ASR vs. utility).]
+\paragraph{Pitfall and Fallback}
+[NEED: What breaks if the primary assumption weakens, and the concrete fallback.]
+
+\subsection{Aim 2: [Core System / Protocol / Isolation Architecture]}
+\paragraph{Problem and Insight}
+[NEED: Specific architectural bottleneck + key abstraction/invariant.]
+\paragraph{Approach and Evaluation}
+[NEED: Concrete co-design mechanism, implementation target, baselines, and metrics.]
+\paragraph{Pitfall and Fallback}
+[NEED: Concrete de-risking plan.]
+
+\subsection{Aim 3: [Scaling, Composition, or Adaptive Stress-Testing]}
+\paragraph{Problem and Insight}
+[NEED: Honest boundary limitation of Aims 1--2 (e.g., multi-tenant scaling, training-data leakage, adaptive white-box attackers).]
+\paragraph{Approach and Evaluation}
+[NEED: Concrete composition or adaptive evaluation plan and measurable targets.]
+
+% =============================================================================
+% PAGE 3 BOTTOM (~0.35p): Timeline, Deliverables & Broader Impact
+% =============================================================================
+\section{Timeline and Deliverables}
+\begin{itemize}
+  \item \textbf{Months 1--8 (Aim 1):} [NEED: Concrete milestone.] \emph{Deliverable:} Open-source profiler/benchmark and submission to [Target Venue].
+  \item \textbf{Months 6--16 (Aim 2):} [NEED: Concrete milestone.] \emph{Deliverable:} Prototype system/runtime integrated with [Framework] and submission to [Target Venue].
+  \item \textbf{Months 14--24 (Aim 3):} [NEED: Concrete milestone.] \emph{Deliverable:} End-to-end evaluation/adaptive red-team suite, public code release, and thesis integration.
+\end{itemize}
+
+% Start references on a fresh page when the sponsor excludes references from the page limit
+% (e.g., Google PhD Fellowship 3p body + refs, NVIDIA 2p body + refs).
+% Comment out \clearpage if references count toward the total page limit.
+\clearpage
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\end{document}

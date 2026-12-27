@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Unified CLI entry point for fellowship-proposal (mirrors scripts/talk in top-systems-talk).
+#
+#   proposal init [--template industry|nsf-grfp]
+#                                      scaffold proposal-project.toml, outline.md, LaTeX template,
+#                                      and add qa/ to .git/info/exclude if inside a git repo
+#   proposal check-outline outline.md [--max-pages 3]
+#                                      verify compliance matrix, unifying thesis, locked vocabulary,
+#                                      causal motivation, 1->2->3 aims, page budget & Simplifications
+#   proposal lint DRAFT.tex [--program google] [--max-words 350]
+#                                      run AI-tell, acronym, synonym-drift, .bib & budget linter
+#   proposal inspect DRAFT.tex --pdf DRAFT.pdf [--program google]
+#                                      verify PDF page count via pdfinfo AND render 150-DPI PNGs
+#                                      into <out>/inspect/page-N.png for visual read_file audit
+#   proposal archive [--label NOTE] [DRAFT.tex]
+#                                      snapshot .tex/.bib/outline/toml/pdf -> <out>/versions/v<N>-<label>/
+#   proposal grep-stale TERM           search all .tex/.md files for leftover metrics or renamed terms
+#   proposal out | root                print project <out> folder or project root
+set -euo pipefail
+
+here="$(cd "$(dirname "$(python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")")" && pwd)"
+skill_root="$(cd "$here/.." && pwd)"
+py="$(command -v python3)"
+
+command="${1:-}"; [ $# -gt 0 ] && shift
+
+find_root() {
+  local d="$PWD"
+  while [ "$d" != "/" ]; do
+    if [ -f "$d/proposal-project.toml" ]; then
+      echo "$d"; return
+    fi
+    d="$(dirname "$d")"
+  done
+  echo "$PWD"
+}
+
+get_out() {
+  local root; root="$(find_root)"
+  if [ -f "$root/proposal-project.toml" ]; then
+    "$py" -c '
+import re, sys
+txt = open(sys.argv[1]).read()
+m = re.search(r"^\s*out\s*=\s*[\"\x27]([^\"\x27]+)[\"\x27]", txt, re.M)
+print(m.group(1) if m else "qa")
+' "$root/proposal-project.toml"
+  else
+    echo "qa"
+  fi
+}
+
+case "$command" in
+  init)
+    tmpl="industry"
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --template) tmpl="${2:-industry}"; shift 2 ;;
+        *) shift ;;
+      esac
+    done
+    [ -f proposal-project.toml ] || cp "$skill_root/proposal-project.example.toml" ./proposal-project.toml
+    if [ "$tmpl" = "nsf-grfp" ]; then
+      cp -n "$skill_root/templates/nsf-grfp/"* . 2>/dev/null || true
+    else
+      cp -n "$skill_root/templates/industry-fellowship/"* . 2>/dev/null || true
+    fi
+    if [ ! -f outline.md ]; then
+      cat << 'OUTLINE' > outline.md
+# Fellowship Proposal Outline
+
+## Compliance Matrix
+| Requirement | Official Limit | Source URL & Date | Target File | Status |
+|---|---|---|---|---|
+| Main Proposal | [e.g., 3 pages excl. refs] | | `proposal.tex` | pending |
+
+## Unifying Thesis
+- One repeatable sentence binding Aims 1--3:
+
+## Canonical Vocabulary
+- **Actors:** User, Model Provider, Cloud Operator
+- **Assets:** user prompt, model weights, KV cache
+- **Pillars (exact 1 -> 2 -> 3 order):** 1. [Pillar 1], 2. [Pillar 2], 3. [Pillar 3]
+
+## Causal Motivation
+1. **Running Example (zero premature testbed numbers):**
+2. **Entities & Canonical Requirements:**
+3. **Directional Threats (Attacker -> Victim):**
+4. **Named Challenges (1, 2, 3):**
+5. **Baseline Tradeoff (strictly against primary table):**
+
+## Aims / Thrusts (1 -> 2 -> 3)
+### Aim 1: [Outcome]
+- Insight/Hypothesis:
+- Mechanism & Metrics/Baselines:
+- Pitfall & Fallback:
+
+### Aim 2: [Outcome]
+- Insight/Hypothesis:
+- Mechanism & Metrics/Baselines:
+- Pitfall & Fallback:
+
+### Aim 3: [Outcome]
+- Insight/Hypothesis:
+- Mechanism & Metrics/Baselines:
+- Pitfall & Fallback:
+
+## Page Budget
+- Intro & Thesis: 0.35p
+- Prior Work, Causal Gap & Momentum: 0.55p
+- Overview Figure: 0.25p
+- Aims 1--3: 1.55p
+- Timeline & Deliverables: 0.30p
+
+## Simplifications
+- (Record every simplification relative to primary papers/code here.)
+OUTLINE
+    fi
+    # Keep <out> (default qa/) out of git if inside a repository
+    if git rev-parse --git-dir >/dev/null 2>&1; then
+      excl="$(git rev-parse --git-dir)/info/exclude"
+      out_dir="$(get_out)"
+      grep -qxF "${out_dir}/" "$excl" 2>/dev/null || echo "${out_dir}/" >> "$excl"
+    fi
+    echo "Initialized fellowship proposal workspace (template: $tmpl)."
+    ;;
+  check-outline)
+    exec "$py" "$here/check_outline.py" "$@" ;;
+  lint)
+    exec "$py" "$here/check_proposal.py" "$@" ;;
+  inspect)
+    exec "$py" "$here/check_proposal.py" --render-pngs "$@" ;;
+  archive)
+    label="snapshot"
+    draft=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --label) label="${2:-snapshot}"; shift 2 ;;
+        *) draft="$1"; shift ;;
+      esac
+    done
+    root="$(find_root)"
+    [ -n "$draft" ] || draft="$root/proposal.tex"
+    exec "$py" "$here/check_proposal.py" "$draft" --snapshot "$label" ;;
+  grep-stale)
+    [ $# -ge 1 ] || { echo "Usage: proposal grep-stale TERM" >&2; exit 2; }
+    grep -rnI --include="*.tex" --include="*.md" --include="*.bib" --exclude-dir="qa" --exclude-dir="versions" "$1" . || echo "Zero matches for '$1' (clean)." ;;
+  out)
+    get_out ;;
+  root)
+    find_root ;;
+  *)
+    sed -n '2,/^set -euo/{/^#/p;}' "$0" | sed 's/^# \{0,1\}//'
+    [ -z "$command" ] || [ "$command" = help ] || exit 2 ;;
+esac
