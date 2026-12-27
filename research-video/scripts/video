@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# One entry point for the explainer-video tools. Run it from anywhere inside the project: the
+# project root and its output folder come from project.py (explainer-video.toml, else git).
+#
+#   video setup                          venv, Manim, Kokoro and the sound kit (once per machine)
+#   video render FILE.py Scene...        480p draft into <out>/videos/<file>/480p30/
+#   video render --hq FILE.py Scene...   1080p final; further options go to manim
+#   video render --lines 5-7 FILE.py Scene
+#                                        only narration lines 5 to 7 (also 5, 5-, -3), silent, as
+#                                        <Scene>-lines-5-7.mp4: seconds, not minutes, while working on a beat
+#   video still [--line N] FILE.py Scene the frame at the end of narration line N (default: the last
+#                                        frame) as a PNG, in a few seconds: use it for layout checks
+#   video render-all [--hq] [-j N] FILE.py Scene [FILE.py Scene]...
+#                                        render several scenes at once, one process each
+#   video speech STORYBOARD.md [--target 6m] [--measure]
+#                                        speech length per part, before building: cut words here
+#   video inspect VIDEO.mp4 [--at T]...  contact sheets in <out>/inspect/<video>/
+#   video joins MODULE Scene Scene... [--quality 1080p30]
+#                                        each scene's last frame against the next one's first
+#   video finish MODULE Scene... [--loudness] [--quality 1080p30]
+#                                        join, add subtitles and chapters, write <out>/<module>.mp4,
+#                                        .srt and .index.txt (time -> scene and narration line)
+#   video figure FIG.tex [--name N] [--before TEX]
+#                                        compile a TikZ figure to <out>/figures/N.svg + node positions
+#   video out | root                     print the output folder or the project root
+#
+#   video setup-voice                    offline voice cloning and denoising (about 5 GB)
+#   video record pt|en [--from F|--redo] record and clean a reference clip of your voice
+#   video clone REFERENCE TEXT OUT       speak TEXT in the reference voice, offline
+#   video clean IN OUT                   remove background noise from a recording
+set -euo pipefail
+
+here="$(cd "$(dirname "$(python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")")" && pwd)"
+home="${EXPLAINER_VIDEO_HOME:-$HOME/.cache/explainer-video}"
+py="$home/venv/bin/python"
+need_venv() { [ -x "$py" ] || { echo "no video venv in $home: run video setup" >&2; exit 1; }; }
+light_py() { if [ -x "$py" ]; then echo "$py"; else command -v python3; fi; }
+
+command="${1:-}"; [ $# -gt 0 ] && shift
+case "$command" in
+  setup) exec "$here/setup.sh" "$@" ;;
+  setup-voice) exec "$here/setup_voice.sh" "$@" ;;
+  render|still)
+    need_venv
+    quality=l; lines=""; extra=(); rest=()
+    while [ $# -gt 0 ]; do case "$1" in  # options may come before or after FILE.py Scene
+      --hq) quality=h; shift ;;
+      --lines|--line) lines="$2"; shift 2 ;;
+      *) rest+=("$1"); shift ;;
+    esac; done
+    set -- "${rest[@]}"
+    [ $# -ge 2 ] || { echo "usage: video render [--hq] [--lines A-B] FILE.py Scene [Scene...] | video still [--line N] FILE.py Scene" >&2; exit 2; }
+    scene_dirs=""; for arg in "$@"; do case "$arg" in *.py) scene_dirs="$scene_dirs:$(cd "$(dirname "$arg")" && pwd)" ;; esac; done
+    if [ "$command" = still ]; then
+      # -s skips every animation and saves one frame; the scene ends after line N.
+      extra=(-s -o "$2${lines:+-line-$lines}"); [ -z "$lines" ] || lines="1-$lines"
+    elif [ -n "$lines" ]; then
+      extra=(-o "$2-lines-$lines")
+    fi
+    # The scene file's folder is on the path too, so scenes can share a module beside them.
+    EXPLAINER_VIDEO_LINES="$lines" PYTHONPATH="$here$scene_dirs${PYTHONPATH:+:$PYTHONPATH}" exec "$home/venv/bin/manim" "-q$quality" \
+      --media_dir "$("$py" "$here/project.py" out)" "${extra[@]}" "$@" ;;
+  render-all)
+    need_venv
+    ncpu="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+    hq=""; jobs=$(( ncpu > 3 ? ncpu - 2 : 1 ))
+    while :; do case "${1:-}" in
+      --hq) hq=--hq; shift ;;
+      -j) jobs="$2"; shift 2 ;;
+      *) break ;;
+    esac; done
+    [ $# -ge 2 ] && [ $(( $# % 2 )) -eq 0 ] || { echo "usage: video render-all [--hq] [-j N] FILE.py Scene [FILE.py Scene]..." >&2; exit 2; }
+    logs="$("$py" "$here/project.py" out)/logs"; mkdir -p "$logs"
+    # Manim draws on one core, so each scene gets its own process. A scene's output goes to its
+    # log; one line per scene comes back here.
+    printf '%s\n' "$@" | VIDEO="$here/video" HQ="$hq" LOGS="$logs" xargs -P "$jobs" -n 2 sh -c '
+      start=$(date +%s)
+      if "$VIDEO" render $HQ "$0" "$1" > "$LOGS/$1.log" 2>&1; then status=ok; else status=FAILED; fi
+      echo "$status $1 $(( $(date +%s) - start )) s  $(grep -a "explainer_video\]" "$LOGS/$1.log" | tail -1)  ($LOGS/$1.log)"
+      [ $status = ok ]' ;;
+  inspect) need_venv; exec "$py" "$here/inspect_video.py" "$@" ;;
+  finish) need_venv; exec "$py" "$here/finish_video.py" "$@" ;;
+  joins) need_venv; exec "$py" "$here/check_joins.py" "$@" ;;
+  speech)
+    case " $* " in *" --measure "*) need_venv; lpy="$py" ;; *) lpy="$(light_py)" ;; esac
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$lpy" "$here/speech_budget.py" "$@" ;;
+  figure) lpy="$(light_py)"; exec "$lpy" "$here/tikz_figure.py" "$@" ;;
+  out|root) lpy="$(light_py)"; exec "$lpy" "$here/project.py" "$command" ;;
+  record) exec "$here/record_voice.sh" "$@" ;;
+  clone) exec "$here/clone_voice.sh" "$@" ;;
+  clean) exec "$here/clean_voice.sh" "$@" ;;
+  *) sed -n '2,/^set -euo/{/^#/p;}' "$0" | sed 's/^# \{0,1\}//'; [ -z "$command" ] || [ "$command" = help ] || exit 2 ;;
+esac

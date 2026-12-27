@@ -1,38 +1,48 @@
 # research-prompt
 
-Reusable agent skills, plugins, and research workflows for top-tier computer systems and security papers.
+A clean, modular collection of reusable AI agent skills for computer systems & security research. Each top-level directory is an independent, self-contained skill designed to avoid trigger overlap.
 
-## Skills & Plugins
+## Skills
 
-| Directory | Description | Version |
+| Skill | Trigger / Use Case | Summary |
 |---|---|---|
-| [`systems-paper-slides/`](./systems-paper-slides/) | End-to-end conference talk slide & animated explainer plugin for SOSP, OSDI, NSDI, ASPLOS, EuroSys, SIGCOMM, NDSS, USENIX Security, and IEEE S&P. Bundles **`top-systems-talk`** (100% natively editable PowerPoint shapes, Murakkab OSDI '26 airy pure-white progressive style, concise zero-clutter slide rules, storyboard speech budgeting, enclosing security boundaries, reviewer-proof evaluation claims, live SVG HTML preview, and 480p QA), **`explainer-video`** (narrated Manim animations), **`academic-pptx`**, **`pptx`**, and **`ppt-master`**. | `1.9.1` |
+| [`top-systems-talk/`](top-systems-talk/) | **Conference & seminar slides (`.pptx`)** | End-to-end top-tier systems & security conference slide workflow (SOSP, OSDI, NSDI, ASPLOS, EuroSys, SIGCOMM, FAST, ATC, NDSS, USENIX Security, IEEE S&P). Follows the high-level Murakkab (OSDI '26) progressive-annotation blueprint (`60–70` airy white slides for 15-min talks, `10–20` words/slide median, 100% natively editable `pptxgenjs` shapes/charts, zero flattened diagram PNGs). Bundles theme post-processing (`apply_theme.js`), OOXML schema validation (`office/validate.py`), pure-Python `.pptx` → SVG conversion (`pptx_to_svg.py`), speech budgeting, 480p contact-sheet QA, and join continuity checks. |
+| [`research-video/`](research-video/) | **Narrated Manim research videos (`.mp4`)** | Narrated, animated research explainer videos ("3Blue1Brown-style" paper/system walkthroughs) built with Manim, offline Kokoro TTS voiceover (safe for unpublished double-blind papers), synchronized subtitles, project palette/TikZ integration, and a frame-by-frame review loop. |
 
----
+## Install in Antigravity
 
-## Installing `systems-paper-slides`
-
-### Antigravity
-Copy or symlink `systems-paper-slides/` into your Antigravity plugins directory:
+Clone this repository anywhere convenient (for example `~/research-prompt`) and symlink the skills you want into `~/.gemini/config/skills/`:
 
 ```bash
-cp -R systems-paper-slides ~/.gemini/config/plugins/systems-paper-slides
+git clone https://github.com/yaoxin-jing/research-prompt.git ~/research-prompt
+mkdir -p ~/.gemini/config/skills
+ln -sfn ~/research-prompt/top-systems-talk ~/.gemini/config/skills/top-systems-talk
+ln -sfn ~/research-prompt/research-video   ~/.gemini/config/skills/research-video
 ```
 
-Or link just the flagship slide skill directly:
+Updating all installed skills later is simply:
 
 ```bash
-ln -s "$PWD/systems-paper-slides/skills/top-systems-talk" ~/.gemini/config/skills/top-systems-talk
+cd ~/research-prompt && git pull
 ```
 
-### Quick CLI Usage (`top-systems-talk`)
+### Quick Verification
+
 ```bash
-T=~/.gemini/config/plugins/systems-paper-slides/skills/top-systems-talk/scripts/talk
-$T palette                             # resolve semantic / LaTeX palette -> qa/palette.json
-$T check-storyboard storyboard.md      # validate storyboard structure & visual beats
-$T speech storyboard.md --target 13.5m # check spoken budget & export speaker notes JSON
-$T inspect Talk_15min.pptx             # OOXML validate + 480p contact sheets + geometry gates
-$T joins Talk_15min.pptx               # check visual anchor continuity across slide joins
+# Conference slides CLI
+T=~/.gemini/config/skills/top-systems-talk/scripts/talk
+$T help
+
+# Research video CLI
+V=~/.gemini/config/skills/research-video/scripts/video
+$V help
 ```
 
-> **Note on `ppt-master` media packs:** To keep this repository lightweight and fast to clone, `ppt-master`'s optional upstream stock icon pack (`templates/icons/`, 12k+ files) and sound effects (`templates/sounds/`) are omitted; all core `ppt-master` scripts (including `pptx_to_svg.py` and `svg_to_pptx`), references, workflows, and deck/brand templates are included.
+## Adding Future Skills
+
+Add each new research skill (e.g., paper writing, rebuttal drafting, artifact evaluation, experiment plotting) as its own top-level directory `<skill-name>/` containing a `SKILL.md` with YAML frontmatter (`name` and concise, non-overlapping `description`), then symlink it into `~/.gemini/config/skills/<skill-name>`.
+
+## Credits & Licenses
+
+- `top-systems-talk` bundles minimal OOXML helper modules from [`anthropics/skills`](https://github.com/anthropics/skills) (`apply_theme.js` and `office/` OOXML validator, Apache-2.0); see [`top-systems-talk/THIRD_PARTY_NOTICES.md`](top-systems-talk/THIRD_PARTY_NOTICES.md).
+- `research-video` is packaged from the `explainer-video` Manim + offline Kokoro workflow.

@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Unified CLI entry point for top-systems-talk.
+#
+#   talk palette [--export qa/palette.json]
+#                                      resolve semantic palette, LaTeX xcolor preamble, and roles
+#   talk check-storyboard STORYBOARD.md
+#                                      verify Sections 1 & 2 (sources, simplifications, 4 decisions,
+#                                      budgeted headings, and [visual beat] annotations)
+#   talk speech STORYBOARD.md [--target 13.5m] [--export-notes qa/storyboard_notes.json]
+#                                      verify part & total speech length BEFORE building slides,
+#                                      and export per-slide speaker notes JSON
+#   talk svg DECK.pptx -o OUT_DIR      convert native .pptx slides -> vector SVGs (pure Python)
+#   talk inspect DECK.pptx [--slides 7-8] [--max-words 28] [--main-slides 17]
+#                                      run OOXML validation, 480p 3x3 contact sheets, word-budget,
+#                                      overlap, overflow, and font-size gates (--slides for fast slice)
+#   talk joins DECK.pptx [--main-slides 17]
+#                                      verify spatial anchor & actor continuity across slide joins
+#   talk figure FIG.tex [--name N] [--before TEX] [--png]
+#                                      compile a paper TikZ figure to SVG, PDF, PNG, and node JSON
+#   talk pdf-crop PAPER.pdf [--list-captions | PAGE X0,Y0,X1,Y1 OUT.png]
+#                                      extract 450-DPI lossless vector figures directly from a paper PDF
+#   talk archive [--label NOTE]        snapshot current deck, storyboard, and scripts to qa/versions/v<N>/
+#   talk video [ARGS...]               delegate to sibling research-video/scripts/video CLI
+#   talk out | root                    print the project's output folder or root
+set -euo pipefail
+
+here="$(cd "$(dirname "$(python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")")" && pwd)"
+
+find_python() {
+  if [ -n "${TALK_PYTHON:-}" ] && [ -x "$TALK_PYTHON" ]; then
+    echo "$TALK_PYTHON"; return
+  fi
+  local d="$PWD"
+  while [ "$d" != "/" ]; do
+    if [ -x "$d/.venv/bin/python" ]; then
+      echo "$d/.venv/bin/python"; return
+    fi
+    d="$(dirname "$d")"
+  done
+  command -v python3
+}
+
+py="$(find_python)"
+command="${1:-}"; [ $# -gt 0 ] && shift
+
+case "$command" in
+  palette|out|root)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/talk_project.py" "$command" "$@" ;;
+  check-storyboard)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/check_storyboard.py" "$@" ;;
+  speech)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/talk_speech.py" "$@" ;;
+  svg)
+    exec "$py" "$here/pptx_to_svg.py" "$@" ;;
+  inspect)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/inspect_slides.py" "$@" ;;
+  joins)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/check_slide_joins.py" "$@" ;;
+  figure)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/tikz_figure.py" "$@" ;;
+  pdf-crop)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/pdf_figure.py" "$@" ;;
+  archive)
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" "$here/archive_version.py" "$@" ;;
+  video)
+    if [ -x "$here/../../research-video/scripts/video" ]; then
+      exec "$here/../../research-video/scripts/video" "$@"
+    elif [ -x "$HOME/.gemini/config/skills/research-video/scripts/video" ]; then
+      exec "$HOME/.gemini/config/skills/research-video/scripts/video" "$@"
+    else
+      echo "research-video skill not found alongside top-systems-talk" >&2
+      exit 1
+    fi ;;
+  *)
+    sed -n '2,/^set -euo/{/^#/p;}' "$0" | sed 's/^# \{0,1\}//'
+    [ -z "$command" ] || [ "$command" = help ] || exit 2 ;;
+esac
