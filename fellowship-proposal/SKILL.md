@@ -76,16 +76,27 @@ Supported `--program` presets (auto-loaded from `proposal-project.toml` when pre
    unpublished work or manuscripts under double-blind review. Never send unpublished text or
    figures to external cloud APIs. Keep substantive technical ideas applicant-authored and
    verify the live call's AI-use policy.
-3. **Strict terminology consistency ("one concept = one locked term").** Lock one canonical
-   term (including capitalization) for every actor, asset, system component, defense/filter
-   mechanism, metric, and `1 → 2 → 3` pillar in `proposal-project.toml` (`[vocabulary]`)
-   and `outline.md`, and reuse those **exact** terms verbatim across the entire packet
-   (Motivation, Proposed Research Plan, figures, captions, tables, timeline, and companion
-   statements). Zero synonym drift—never cycle `users`/`tenants`/`clients`,
-   `model provider`/`vendor`, `GPU memory`/`VRAM`, or component/defense terms like
-   `filters` vs. `provider checks` vs. `check code` vs. `guardrails` vs. `defenses`, or
-   inconsistent casing (`secret manager` vs. `Secret Manager`). Zero casual `"we"` when a
-   specific actor acts, and define every pillar/term before invoking it in a critique.
+3. **Strict terminology consistency, no avoidable abbreviations, and natural short nouns.**
+   Lock one canonical term (including capitalization) for every actor, asset, system
+   component, defense/filter mechanism, metric, and `1 → 2 → 3` pillar in
+   `proposal-project.toml` (`[vocabulary]`) and `outline.md`, and reuse those **exact**
+   terms verbatim across the entire packet (Motivation, Proposed Research Plan, figures,
+   captions, tables, timeline, and companion statements).
+   - **No avoidable abbreviations:** Do not coin abbreviations for actors (`MP`, `CO`) or
+     introduce specialized acronyms (`TCB`, `IFC`, `DIFC`, `VMM`, `MIG`, `MPS`, `TTFT`,
+     `TPOT`, `RCE`, `kLoC`) when plain English is clearer or the term appears only a few
+     times. Reserve bare acronyms strictly for universally standard hardware/AI terms
+     (`LLM`, `GPU`, `CPU`, `KV`, `TEE`, `API`, `OS`).
+   - **Full actor name once → natural short noun thereafter:** Introduce compound actor
+     names once with their natural short form—e.g., **model provider (provider)**, **cloud
+     operator (operator)**—and use the short noun (**provider**, **operator**) consistently
+     throughout the remaining text rather than repeating the full compound name or
+     introducing an abbreviation.
+   - **Zero synonym drift:** Never cycle `users`/`tenants`/`clients`, `provider`/`vendor`,
+     `GPU memory`/`VRAM`, or component/defense terms like `filters` vs. `provider checks`
+     vs. `check code` vs. `guardrails` vs. `defenses`, or inconsistent casing (`secret
+     manager` vs. `Secret Manager`). Zero casual `"we"` when a specific actor acts, and
+     define every pillar/term before invoking it in a critique.
 4. **Concise, precise text with zero repetitions ("say it once, say it sharp").** In a 2–3
    page proposal, every sentence must add new technical information. Never restate the
    same claim across Intro, Prior Work, Aims, Conclusion, figure captions, or companion

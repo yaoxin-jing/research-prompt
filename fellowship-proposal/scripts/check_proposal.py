@@ -113,7 +113,12 @@ WEAK_HEDGES = [
 
 SPECIALIZED_ACRONYMS = [
     "RCE", "TCB", "DIFC", "IPC", "kLoC", "VRAM", "TTFT", "TPOT", "ITL",
-    "MPS", "MIG", "MPC", "ZKML", "SNARK", "IFC", "ASR", "SLO", "SLOs",
+    "MPS", "MIG", "MPC", "ZKML", "SNARK", "IFC", "ASR", "SLO", "SLOs", "VMM",
+]
+
+AVOIDABLE_SHORT_ACRONYMS = [
+    "RCE", "TCB", "DIFC", "IPC", "kLoC", "VRAM", "TTFT", "TPOT", "ITL",
+    "MPS", "MIG", "IFC", "VMM", "MP", "CO",
 ]
 
 SYNONYM_GROUPS = [
@@ -187,6 +192,16 @@ def check_undefined_acronyms(prose: str):
             if not defined:
                 undefined.append(ac)
     return undefined
+
+
+def check_avoidable_acronyms(prose: str):
+    """Flag avoidable specialized/actor abbreviations that should be written out in plain English."""
+    found = []
+    for ac in AVOIDABLE_SHORT_ACRONYMS:
+        hits = re.findall(rf"\b{re.escape(ac)}\b", prose)
+        if hits:
+            found.append(f"{ac} ({len(hits)}x)")
+    return found
 
 
 def check_synonym_drift(prose: str):
@@ -466,10 +481,13 @@ def main():
     if hedge_hits:
         warnings.append("Tentative hedging detected (verify it is in Risks/Approach, not Thesis/Aims): " + ", ".join(hedge_hits))
 
-    # 6. Undefined specialized acronyms
+    # 6. Undefined & avoidable specialized/actor acronyms
     undef_acronyms = check_undefined_acronyms(prose)
     if undef_acronyms:
         warnings.append("Specialized acronym(s) used without parenthetical expansion on first use: " + ", ".join(undef_acronyms))
+    avoid_acronyms = check_avoidable_acronyms(prose)
+    if avoid_acronyms:
+        warnings.append("Avoidable abbreviation(s) detected (prefer plain English, or full actor name once then short noun e.g. 'model provider (provider)' -> 'provider'): " + ", ".join(avoid_acronyms))
 
     # 7. Strict terminology consistency: synonym drift & manifest forbidden_synonyms
     for d in check_synonym_drift(prose):

@@ -29,23 +29,28 @@ sell **vision + feasibility**.
 
 Adopted directly from `top-systems-talk` and enforced on every drafting and revision pass:
 
-### Law A — Strict Terminology Consistency ("One Concept = One Locked Term")
-- Lock **one exact canonical term** (including capitalization) for every actor (`User`,
-  `Model Provider`, `Cloud Operator`), asset (`user prompt`, `model weights`, `KV cache`),
-  system component & defense mechanism (`filters`, `gate`, `Secret Manager`, `Trusted
-  Reference Monitor`), metric, and core pillar (`1. Enforcement`, `2. Efficiency`,
-  `3. Elasticity`) in `proposal-project.toml` (`[vocabulary]`) before writing prose.
+### Law A — Strict Terminology Consistency, No Avoidable Abbreviations & Natural Short Nouns
+- Lock **one exact canonical term** (including capitalization) for every actor, asset
+  (`user prompts`, `model weights`, `KV cache`), system component & defense mechanism
+  (`filters`, `gate`, `Secret Manager`, `Trusted Reference Monitor`), metric, and core
+  pillar (`1. Enforcement`, `2. Efficiency`, `3. Elasticity`) in `proposal-project.toml`
+  (`[vocabulary]`) before writing prose.
+- **No avoidable abbreviations; use natural short nouns for compound actors:** Do not coin
+  abbreviations for actors (`MP`, `CO`) or clutter prose with specialized acronyms (`TCB`,
+  `IFC`, `VMM`, `MIG`, `MPS`, `TTFT`, `TPOT`, `RCE`) when plain English reads more cleanly.
+  Instead, introduce compound actor names once—e.g., **model provider (provider)** and
+  **cloud operator (operator)**—and use **provider** and **operator** consistently in all
+  following text. Reserve bare acronyms strictly for universally known terms (`LLM`, `GPU`,
+  `CPU`, `KV`, `TEE`, `API`, `OS`).
 - **Zero elegant variation / synonym drift across ALL sections & figures:** Never cycle
   synonyms for the same referent across Motivation, Aims, Figures, Tables, or Timeline
-  (`users` → `tenants` → `clients`; `model provider` → `model owner` → `vendor`;
-  `GPU memory` → `VRAM`; `filters` → `provider checks` → `check code` → `defenses` →
-  `guardrails`; `gate` → `Model Gate`; `secret manager` → `Secret Manager`; `LLM agent`
-  → `AI agent` → `autonomous assistant`). Exact repetition of technical nouns is
-  *clarity*, not poor style.
+  (`users` → `tenants` → `clients`; `provider` → `model owner` → `vendor`; `GPU memory` →
+  `VRAM`; `filters` → `provider checks` → `check code` → `defenses` → `guardrails`; `gate`
+  → `Model Gate`; `secret manager` → `Secret Manager`; `LLM agent` → `AI agent` →
+  `autonomous assistant`). Exact repetition of technical nouns is *clarity*, not poor style.
 - **Cross-section audit before compiling:** Run `proposal lint` (which checks both
-  `SYNONYM_GROUPS` and `[vocabulary].forbidden_synonyms` across prose and `\input{...}`
-  figures) and verify via `grep` that every component/defense noun uses one locked term
-  from Page 1 through Timeline & Table 1.
+  `SYNONYM_GROUPS` and `[vocabulary].forbidden_synonyms`) and verify via `grep` that every
+  component/defense noun uses one locked term from Page 1 through Timeline & Table 1.
 - **Exact actor attribution:** Never slip into casual `"we"` when a specific system party
   (`Model Provider`, `Cloud Operator`, `Trusted Monitor`) performs an action.
 - **Define before use:** Never invoke a pillar name or specialized acronym in a critique

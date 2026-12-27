@@ -90,13 +90,18 @@ changing pillar order breaks their mental model and wastes scarce page budget.
    - When an Aim solves two distinct sub-problems (e.g., *1. Authorized access only* and
      *2. Bounded user policy*), name both upfront in one sentence and resolve them in
      matching order with an explicit payoff echoing each sub-problem.
-4. **No unexplained jargon acronyms or clipped shorthand:**
-   - Broad CS fellowship panels (NSF CISE, Google, Apple, MSR) mix systems, security, ML,
-     and theory readers. Spell out domain acronyms (`RCE`, `TCB`, `RO`, `VRAM`, `TTFT`,
-     `DIFC`, `IPC`, `kLoC`, `MPS`, `MIG`) on first use—or prefer crisp plain words (`engine
-     exploits`, `trusted core`, `read-only`, `GPU memory`, `time-to-first-token`,
-     `information-flow monitor`) where clearer. Reserve bare acronyms strictly for
-     universally known terms (`LLM`, `GPU`, `CPU`, `KV`, `FHE`, `TEE`).
+4. **No avoidable abbreviations; introduce compound actors once → natural short noun thereafter:**
+   - Broad CS fellowship panels (NSF CISE, Google, Apple, MSR, Nebius) mix systems,
+     security, ML, and theory readers. Do **not** introduce avoidable acronyms (`RCE`, `TCB`,
+     `RO`, `VRAM`, `TTFT`, `TPOT`, `IFC`, `DIFC`, `VMM`, `IPC`, `kLoC`, `MPS`, `MIG`) or
+     coin actor abbreviations (`MP`, `CO`); write crisp plain words (`engine exploits`,
+     `trusted computing base`, `read-only`, `GPU memory`, `time to first token`,
+     `information-flow control`, `virtual memory management`) instead.
+   - For compound actor names, introduce the full term once with its short noun—e.g.,
+     **model provider (provider)** and **cloud operator (operator)**—and use **provider**
+     and **operator** consistently in all following text.
+   - Reserve bare acronyms strictly for universally known terms (`LLM`, `GPU`, `CPU`, `KV`,
+     `FHE`, `TEE`, `API`, `OS`).
 
 ---
 
