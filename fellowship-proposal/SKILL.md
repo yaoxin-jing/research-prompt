@@ -92,12 +92,15 @@ Supported `--program` presets (auto-loaded from `proposal-project.toml` when pre
      operator (operator)**—and use the short noun (**provider**, **operator**) consistently
      throughout the remaining text rather than repeating the full compound name or
      introducing an abbreviation.
-   - **Common words and phrases; explain any uncommon term explicitly:** Prefer plain,
-     common words and phrases over niche domain jargon (e.g., use `token`, `handle`,
-     `remove secrecy tags`, `invalidated on first use` rather than `capability`,
+   - **Common words and phrases; explain any uncommon term explicitly; keep Motivation high-level:**
+     Prefer plain, common words and phrases over niche domain jargon (e.g., use `token`,
+     `handle`, `remove secrecy tags`, `invalidated on first use` rather than `capability`,
      `declassify`, `integrity-floor exclusion`, `atomic revocation`). Never introduce an
      uncommon technical term without explaining what it means in plain English right where
-     it first appears.
+     it first appears. In Motivation and Challenges, describe problems using common,
+     high-level phrases (*what breaks* and *what guarantee is needed*) rather than
+     mechanism-level jargon (such as *attestation*, *unsealing tokens*, or protocol
+     primitives); introduce specific mechanisms only in the Proposed Research Plan / Aims.
    - **Zero synonym drift:** Never cycle `users`/`tenants`/`clients`, `provider`/`vendor`,
      `GPU memory`/`VRAM`, or component/defense terms like `filters` vs. `provider checks`
      vs. `check code` vs. `guardrails` vs. `defenses`, or inconsistent casing (`secret

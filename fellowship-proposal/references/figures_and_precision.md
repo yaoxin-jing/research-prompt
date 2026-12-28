@@ -102,11 +102,15 @@ changing pillar order breaks their mental model and wastes scarce page budget.
      and **operator** consistently in all following text.
    - Reserve bare acronyms strictly for universally known terms (`LLM`, `GPU`, `CPU`, `KV`,
      `FHE`, `TEE`, `API`, `OS`).
-   - **Common words and phrases; explain any uncommon term explicitly:** Avoid niche
-     sub-field jargon (e.g., prefer `token`, `handle`, `required provider approval`,
-     `remove secrecy tags`, `invalidated on first use` over `capability`,
+   - **Common words and phrases; explain any uncommon term explicitly; keep Motivation high-level:**
+     Avoid niche sub-field jargon (e.g., prefer `token`, `handle`, `required provider
+     approval`, `remove secrecy tags`, `invalidated on first use` over `capability`,
      `integrity-floor exclusion`, `declassify`, `atomic revocation`). Whenever an uncommon
-     term is unavoidable, explain it explicitly in plain English on first use.
+     term is unavoidable, explain it explicitly in plain English on first use. In
+     Motivation and Challenges, state each problem in common, high-level language (*what
+     fails* and *what guarantee is needed*) without prematurely invoking low-level
+     mechanisms (such as *attestation* or specific protocol primitives); introduce
+     mechanisms only when presenting the solution in the Aims.
 
 ---
 

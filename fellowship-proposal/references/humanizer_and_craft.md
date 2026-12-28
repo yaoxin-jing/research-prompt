@@ -42,12 +42,16 @@ Adopted directly from `top-systems-talk` and enforced on every drafting and revi
   **cloud operator (operator)**—and use **provider** and **operator** consistently in all
   following text. Reserve bare acronyms strictly for universally known terms (`LLM`, `GPU`,
   `CPU`, `KV`, `TEE`, `API`, `OS`).
-- **Common words and phrases; explain any uncommon term explicitly:** Write for a broad
-  CS panel using everyday words and phrases instead of niche jargon (e.g., `capability` →
-  `token`, `integrity-floor exclusion` → `required provider approval`, `declassify` →
-  `remove secrecy tags`, `atomic revocation` → `invalidated immediately after first use`).
-  Whenever an uncommon technical term is genuinely needed, explain it explicitly in plain
-  English on first use.
+- **Common words and phrases; explain any uncommon term explicitly; keep Motivation high-level:**
+  Write for a broad CS panel using everyday words and phrases instead of niche jargon (e.g.,
+  `capability` → `token`, `integrity-floor exclusion` → `required provider approval`,
+  `declassify` → `remove secrecy tags`, `atomic revocation` → `invalidated immediately after
+  first use`). Whenever an uncommon technical term is genuinely needed, explain it
+  explicitly in plain English on first use. In Motivation and Challenges, explain problems
+  using common, high-level phrases (*what can go wrong* and *what guarantee is required*,
+  such as *"generic credentials risk unauthorized reuse, and user rules added afterward must
+  not weaken the provider's earlier guarantees"*) instead of premature mechanism terms
+  (such as *attestation* or low-level protocol primitives); save mechanisms for the Aims.
 - **Zero elegant variation / synonym drift across ALL sections & figures:** Never cycle
   synonyms for the same referent across Motivation, Aims, Figures, Tables, or Timeline
   (`users` → `tenants` → `clients`; `provider` → `model owner` → `vendor`; `GPU memory` →
